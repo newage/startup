@@ -159,11 +159,11 @@
     $('chips').append(chip);
   });
 
-  // Історія для API: лише успішні питання/відповіді, без повідомлень про помилки.
+
   const history = [];
   let busy = false;
 
-  // Текст із клікабельними посиланнями, без innerHTML.
+
   const renderText = (el, text) => {
     const parts = text.split(/(https?:\/\/[^\s<>()]+)/g);
     parts.forEach((part, i) => {

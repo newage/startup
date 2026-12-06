@@ -25,7 +25,6 @@ const UNAVAILABLE ="Сервіс тимчасово недоступний. Сп
 const app = new Hono<{ Bindings: Env }>();
 
 app.post("/api/chat", async (c) => {
-  // Спільний ліміт на весь Worker: тестують з одного офісу через один IP.
   const { success } = await c.env.CHAT_LIMITER.limit({ key: "global" });
   if (!success) return c.json({ error: "Забагато запитів. Спробуйте за хвилину." }, 429);
 
@@ -56,8 +55,6 @@ app.post("/api/chat", async (c) => {
         question: fields[PINECONE_TEXT_FIELD],
         answer: fields.answer,
       }),
-      // Нагадування після останнього питання: у system prompt правило мови
-      // губиться, коли історія іншою мовою або FAQ польською.
       messages: [...messages, { role: "system", content: LANGUAGE_REMINDER }],
     });
 
