@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Startup AI — чат</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  body { margin: 0; background: #F6F5F1; }
+  a { color: #4338CA; } a:hover { color: #312E81; }
+  .page { min-height: 100vh; display: flex; flex-direction: column; background: #F6F5F1; color: #1B1A17; font-family: Inter, system-ui, sans-serif; font-size: 15px; line-height: 1.55; }
+
+  header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 28px; border-bottom: 1px solid #E4E1D8; }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .logo { width: 36px; height: 36px; border-radius: 10px; background: #1B1A17; display: flex; align-items: center; justify-content: center; }
+  .brand-text { display: flex; flex-direction: column; line-height: 1.15; }
+  .brand-name { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 20px; letter-spacing: -0.02em; }
+  .brand-sub { font-size: 12px; color: #5C5A52; }
+  .badge { display: flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; background: #ECEAE3; font-size: 13px; color: #4A4840; }
+  .badge-dot { width: 8px; height: 8px; border-radius: 50%; background: #2F855A; }
+
+  main { flex: 1 1 auto; display: flex; flex-direction: column; width: 100%; max-width: 760px; margin: 0 auto; padding: 0 20px; box-sizing: border-box; }
+
+  .empty { flex: 1 1 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 28px; padding: 64px 0 40px; }
+  .empty-head { display: flex; flex-direction: column; gap: 10px; align-items: center; }
+  .empty h1 { margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 44px; line-height: 1.1; letter-spacing: -0.03em; }
+  .lead { margin: 0; max-width: 480px; color: #5C5A52; font-size: 16px; }
+  .any-lang { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 14px; margin-top: 6px; font-size: 13px; color: #6B6960; }
+  .chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; max-width: 620px; }
+  .sai-chip { min-height: 44px; padding: 10px 16px; border-radius: 12px; border: 1px solid #DCD8CD; background: #FFFFFF; color: #4A4840; font: inherit; font-size: 14px; cursor: pointer; }
+  .sai-chip:hover { border-color: #4338CA; color: #1B1A17; }
+
+  .thread { flex: 1 1 auto; display: flex; flex-direction: column; gap: 22px; padding: 36px 0 24px; }
+  .msg-user { display: flex; justify-content: flex-end; }
+  .bubble-user { max-width: 78%; padding: 12px 16px; border-radius: 18px 18px 4px 18px; background: #1B1A17; color: #F6F5F1; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .msg-agent { display: flex; gap: 12px; align-items: flex-start; }
+  .avatar { flex: 0 0 auto; width: 30px; height: 30px; border-radius: 9px; background: #4338CA; display: flex; align-items: center; justify-content: center; }
+  .agent-body { display: flex; flex-direction: column; gap: 4px; max-width: 86%; }
+  .agent-name { font-size: 12px; font-weight: 600; color: #5C5A52; letter-spacing: 0.02em; }
+  .agent-text { white-space: pre-wrap; color: #1B1A17; overflow-wrap: anywhere; }
+  .agent-text.error { color: #9B2C2C; }
+  .typing { display: flex; gap: 12px; align-items: center; }
+  .dots { display: flex; gap: 5px; padding: 10px 14px; border-radius: 14px; background: #ECEAE3; }
+  .sai-dot { width: 7px; height: 7px; border-radius: 50%; background: #5C5A52; animation: saiPulse 1.2s infinite ease-in-out; }
+  .sai-dot:nth-child(2) { animation-delay: .15s; } .sai-dot:nth-child(3) { animation-delay: .3s; }
+  @keyframes saiPulse { 0%, 80%, 100% { opacity: .25; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
+
+  .composer { position: sticky; bottom: 0; padding: 12px 0 20px; background: #F6F5F1; }
+  form { display: flex; align-items: flex-end; gap: 10px; padding: 10px 10px 10px 18px; border-radius: 20px; border: 1px solid #DCD8CD; background: #FFFFFF; box-shadow: 0 6px 24px rgba(27,26,23,0.06); }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  textarea { flex: 1 1 auto; resize: none; border: 0; background: transparent; font: inherit; color: #1B1A17; padding: 10px 0; max-height: 160px; }
+  textarea::placeholder { color: #8A877F; }
+  textarea:focus { outline: none; }
+  .sai-send { flex: 0 0 auto; width: 44px; height: 44px; border-radius: 14px; border: 0; background: #4338CA; color: #FFFFFF; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+  .sai-send:hover { background: #312E81; }
+  .sai-send:disabled, textarea:disabled { opacity: .5; cursor: default; }
+  .note { margin: 10px 0 0; text-align: center; font-size: 12px; color: #6B6960; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <div class="brand">
+      <div class="logo">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F6F5F1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z"/></svg>
+      </div>
+      <div class="brand-text"><span class="brand-name">Startup AI</span><span class="brand-sub" data-t="sub"></span></div>
+    </div>
+    <span class="badge"><span class="badge-dot"></span><span data-t="badge"></span></span>
+  </header>
+
+  <main>
+    <section class="empty" id="empty">
+      <div class="empty-head">
+        <h1 data-t="title"></h1>
+        <p class="lead" data-t="lead"></p>
+        <div class="any-lang" id="any-lang"></div>
+      </div>
+      <div class="chips" id="chips"></div>
+    </section>
+
+    <section class="thread" id="thread" hidden>
+      <div class="typing" id="typing" hidden>
+        <div class="avatar"></div>
+        <div class="dots" id="typing-dots"><span class="sai-dot"></span><span class="sai-dot"></span><span class="sai-dot"></span></div>
+      </div>
+    </section>
+
+    <div class="composer">
+      <form id="form">
+        <label for="sai-input" class="sr-only" data-t="label"></label>
+        <textarea id="sai-input" rows="1" maxlength="500"></textarea>
+        <button type="submit" class="sai-send" id="send">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="M5 12l7-7 7 7"/></svg>
+        </button>
+      </form>
+      <p class="note" data-t="note"></p>
+    </div>
+  </main>
+</div>
+
+<template id="agent-tpl">
+  <div class="msg-agent">
+    <div class="avatar">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z"/></svg>
+    </div>
+    <div class="agent-body"><span class="agent-name">Startup AI</span><div class="agent-text"></div></div>
+  </div>
+</template>
+
+<script>
+(() => {
+  const DICT = {
+    PL: { any: 'Pisz w dowolnym języku', sub: 'Asystent FAQ · Twój StartUp', badge: 'Okno testowe', title: 'O co chcesz zapytać?', lead: 'Zadaj pytanie o inkubator Twój StartUp: działalność bez rejestracji firmy, faktury, koszty, umowy. Odpowiedź pojawi się tutaj.', typing: 'Asystent pisze', label: 'Wiadomość', placeholder: 'Napisz wiadomość…', send: 'Wyślij', note: 'Startup AI może się mylić. Sprawdzaj ważne informacje.', error: 'Nie udało się uzyskać odpowiedzi. Spróbuj ponownie.', busy: 'Zbyt wiele zapytań. Spróbuj za minutę.', ideas: ['Co muszę zrobić, żeby założyć firmę w Fundacji?', 'Ile płacę Fundacji miesięcznie?', 'Jak wystawia się faktury?', 'Czy i dlaczego nie płacę składek ZUS?'] },
+    EN: { any: 'Write in any language', sub: 'FAQ assistant · Twój StartUp', badge: 'Test window', title: 'What would you like to ask?', lead: 'Ask about the Twój StartUp incubator: working without registering a company, invoices, costs, contracts. The answer will appear here.', typing: 'Assistant is typing', label: 'Message', placeholder: 'Type a message…', send: 'Send', note: 'Startup AI can make mistakes. Check important information.', error: 'Could not get an answer. Please try again.', busy: 'Too many requests. Please try again in a minute.', ideas: ['How do I start a business with the Twój StartUp Foundation?', 'How much do I pay the Foundation per month?', 'How are invoices issued?', 'Why don\'t I pay ZUS (social security) contributions?'] },
+    UK: { any: 'Пишіть будь-якою мовою', sub: 'FAQ-асистент · Twój StartUp', badge: 'Тестове вікно', title: 'Про що хочете запитати?', lead: 'Запитайте про інкубатор Twój StartUp: діяльність без реєстрації фірми, фактури, вартість, договори. Відповідь з’явиться тут.', typing: 'Асистент друкує', label: 'Повідомлення', placeholder: 'Напишіть повідомлення…', send: 'Надіслати', note: 'Startup AI може помилятися. Перевіряйте важливу інформацію.', error: 'Не вдалося отримати відповідь. Спробуйте ще раз.', busy: 'Забагато запитів. Спробуйте за хвилину.', ideas: ['Як відкрити бізнес у фонді Twój StartUp?', 'Скільки я плачу фонду щомісяця?', 'Як виставляти рахунки-фактури у фонді?', 'Чому я не сплачую внески ZUS у фонді?'] },
+    RU: { any: 'Пишите на любом языке', sub: 'FAQ-ассистент · Twój StartUp', badge: 'Тестовое окно', title: 'О чём хотите спросить?', lead: 'Спросите об инкубаторе Twój StartUp: деятельность без регистрации фирмы, фактуры, стоимость, договоры. Ответ появится здесь.', typing: 'Ассистент печатает', label: 'Сообщение', placeholder: 'Напишите сообщение…', send: 'Отправить', note: 'Startup AI может ошибаться. Проверяйте важную информацию.', error: 'Не удалось получить ответ. Попробуйте ещё раз.', busy: 'Слишком много запросов. Попробуйте через минуту.', ideas: ['Как открыть бизнес в фонде Twój StartUp?', 'Сколько я плачу фонду в месяц?', 'Как выставлять счета-фактуры в фонде?', 'Почему я не плачу взносы ZUS в фонде?'] }
+  };
+  const ISO = { PL: 'pl', EN: 'en', UK: 'uk', RU: 'ru' };
+  const MAX_HISTORY = 3;
+
+  const detectLang = () => {
+    const list = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ''];
+    for (const l of list) {
+      const code = String(l).slice(0, 2).toUpperCase();
+      if (DICT[code]) return code;
+    }
+    return 'PL';
+  };
+  const lang = detectLang();
+  const t = DICT[lang];
+
+  const $ = (id) => document.getElementById(id);
+  const empty = $('empty'), thread = $('thread'), typing = $('typing');
+  const form = $('form'), input = $('sai-input'), sendBtn = $('send');
+
+  // Тексти інтерфейсу
+  document.documentElement.lang = ISO[lang];
+  document.querySelectorAll('[data-t]').forEach((el) => { el.textContent = t[el.dataset.t]; });
+  input.placeholder = t.placeholder;
+  sendBtn.setAttribute('aria-label', t.send);
+  $('typing-dots').setAttribute('aria-label', t.typing);
+  [lang, ...Object.keys(DICT).filter((c) => c !== lang)].forEach((c) => {
+    const span = document.createElement('span');
+    span.lang = ISO[c];
+    span.textContent = DICT[c].any;
+    $('any-lang').append(span);
+  });
+  t.ideas.forEach((idea) => {
+    const chip = document.createElement('button');
+    chip.type = 'button';
+    chip.className = 'sai-chip';
+    chip.textContent = idea;
+    chip.addEventListener('click', () => send(idea));
+    $('chips').append(chip);
+  });
+
+  // Історія для API: лише успішні питання/відповіді, без повідомлень про помилки.
+  const history = [];
+  let busy = false;
+
+  // Текст із клікабельними посиланнями, без innerHTML.
+  const renderText = (el, text) => {
+    const parts = text.split(/(https?:\/\/[^\s<>()]+)/g);
+    parts.forEach((part, i) => {
+      if (i % 2 === 1) {
+        const a = document.createElement('a');
+        a.href = part; a.textContent = part; a.target = '_blank'; a.rel = 'noopener noreferrer';
+        el.append(a);
+      } else if (part) {
+        el.append(document.createTextNode(part));
+      }
+    });
+  };
+
+  const addUser = (text) => {
+    const row = document.createElement('div');
+    row.className = 'msg-user';
+    const bubble = document.createElement('div');
+    bubble.className = 'bubble-user';
+    bubble.textContent = text;
+    row.append(bubble);
+    thread.insertBefore(row, typing);
+  };
+
+  const addAgent = (text, isError) => {
+    const node = $('agent-tpl').content.firstElementChild.cloneNode(true);
+    const body = node.querySelector('.agent-text');
+    if (isError) body.classList.add('error');
+    renderText(body, text);
+    thread.insertBefore(node, typing);
+  };
+
+  const setBusy = (value) => {
+    busy = value;
+    typing.hidden = !value;
+    input.disabled = value;
+    sendBtn.disabled = value;
+    if (!value) input.focus();
+    window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+  };
+
+  async function send(raw) {
+    const text = (raw || '').trim();
+    if (!text || busy) return;
+    empty.hidden = true;
+    thread.hidden = false;
+    addUser(text);
+    input.value = '';
+    history.push({ role: 'user', content: text });
+    setBusy(true);
+    try {
+      const res = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ messages: history.slice(-MAX_HISTORY) }),
+      });
+      if (!res.ok) throw Object.assign(new Error('HTTP ' + res.status), { status: res.status });
+      const { answer } = await res.json();
+      history.push({ role: 'assistant', content: answer });
+      addAgent(answer, false);
+    } catch (err) {
+      history.pop(); // невдале питання не йде в історію
+      addAgent(err.status === 429 ? t.busy : t.error, true);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  form.addEventListener('submit', (e) => { e.preventDefault(); send(input.value); });
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(input.value); }
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+name = "startup-faq"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+compatibility_flags = ["nodejs_compat"]
+
+# Сторінка чату: все, що не /api/*, віддається зі статики.
+[assets]
+directory = "./public"
+run_worker_first = ["/api/*"]
+
+# Спільний ліміт на весь Worker (ключ "global", не за IP): 60 запитів / 60 с.
+[[ratelimits]]
+name = "CHAT_LIMITER"
+namespace_id = "1001"
+
+  [ratelimits.simple]
+  limit = 60
+  period = 60
